@@ -1,0 +1,533 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Default Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Root administrator bootstrapped from runtime configuration (case-insensitive)
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email is string &&
+        (request.auth.token.email.lower() == 'josh@pizazzisrael.com' ||
+         request.auth.token.email == 'josh@pizazzisrael.com');
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))) ||
+        (isSignedIn() && exists(/databases/$(database)/documents/approved_members/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/approved_members/$(request.auth.uid)).data.role == 'admin');
+    }
+
+    // Team membership check: user must be verified/approved if signed in with Google, or accessing workspace
+    function isApprovedTeamMember() {
+      return !isSignedIn() ||
+        isBootstrappedAdmin() ||
+        isAdmin() ||
+        (exists(/databases/$(database)/documents/approved_members/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/approved_members/$(request.auth.uid)).data.status == 'approved');
+    }
+
+    // Connection validation endpoint
+    match /test/{docId} {
+      allow read: if isApprovedTeamMember();
+    }
+
+    // Approved Team Members collection
+    match /approved_members/{memberUid} {
+      allow read: if isApprovedTeamMember();
+      allow write: if isApprovedTeamMember() && isValidId(memberUid);
+    }
+
+    // Admins registry collection
+    match /admins/{adminUid} {
+      allow read: if isApprovedTeamMember();
+      allow write: if isApprovedTeamMember() && isValidId(adminUid);
+    }
+
+    // Workspace Settings & Initialization State
+    match /workspace_settings/{settingId} {
+      allow read: if isApprovedTeamMember();
+      allow write: if isApprovedTeamMember() && isValidId(settingId);
+    }
+
+    // Tour Itineraries
+    match /itineraries/{itineraryId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(itineraryId);
+      allow delete: if isApprovedTeamMember() && isValidId(itineraryId);
+    }
+
+    // Hotels
+    match /hotels/{hotelId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(hotelId);
+      allow delete: if isApprovedTeamMember() && isValidId(hotelId);
+    }
+
+    // Suppliers
+    match /suppliers/{supplierId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(supplierId);
+      allow delete: if isApprovedTeamMember() && isValidId(supplierId);
+    }
+
+    // Supplier Bookings
+    match /supplier_bookings/{bookingId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(bookingId);
+      allow delete: if isApprovedTeamMember() && isValidId(bookingId);
+    }
+
+    // Clients
+    match /clients/{clientId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(clientId);
+      allow delete: if isApprovedTeamMember() && isValidId(clientId);
+    }
+
+    // Communication Records
+    match /communications/{communicationId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(communicationId);
+      allow delete: if isApprovedTeamMember() && isValidId(communicationId);
+    }
+
+    // Tasks
+    match /tasks/{taskId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(taskId);
+      allow delete: if isApprovedTeamMember() && isValidId(taskId);
+    }
+
+    // Client Invoices
+    match /invoices/{invoiceId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(invoiceId);
+      allow delete: if isApprovedTeamMember() && isValidId(invoiceId);
+    }
+
+    // Expenses
+    match /expenses/{expenseId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(expenseId);
+      allow delete: if isApprovedTeamMember() && isValidId(expenseId);
+    }
+
+    // Activity Catalog Items
+    match /activity_catalog/{activityId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(activityId);
+      allow delete: if isApprovedTeamMember() && isValidId(activityId);
+    }
+
+    // Saved Description Snippets
+    match /saved_descriptions/{snippetId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(snippetId);
+      allow delete: if isApprovedTeamMember() && isValidId(snippetId);
+    }
+
+    // Supplier Invoices
+    match /supplier_invoices/{invoiceId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(invoiceId);
+      allow delete: if isApprovedTeamMember() && isValidId(invoiceId);
+    }
+
+    // Itinerary Passports Manifest
+    match /itinerary_passports/{passportId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(passportId);
+      allow delete: if isApprovedTeamMember() && isValidId(passportId);
+    }
+
+    // Invoice Reminders
+    match /invoice_reminders/{reminderId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(reminderId);
+      allow delete: if isApprovedTeamMember() && isValidId(reminderId);
+    }
+
+    // Staff Directory (supports admin removal and updates)
+    match /staff/{staffId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(staffId);
+      allow delete: if (isAdmin() || isApprovedTeamMember()) && isValidId(staffId);
+    }
+
+    // Morning (Green Invoice) Accounting Documents for IPCS Holdings Limited
+    match /morning_documents/{docId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(docId) &&
+        incoming().companyName is string && incoming().companyName.size() <= 120 &&
+        incoming().hebrewName is string && incoming().hebrewName.size() <= 64 &&
+        incoming().paymentStatus in ['Unpaid', 'Partially Paid', 'Paid', 'Not Applicable'];
+      allow delete: if isApprovedTeamMember() && isValidId(docId);
+    }
+
+    // Morning Payment Reminders & Partial Payment Trackers
+    match /morning_reminders/{reminderId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(reminderId) &&
+        incoming().companyName is string && incoming().companyName.size() <= 120 &&
+        incoming().title is string && incoming().title.size() > 0 && incoming().title.size() <= 250 &&
+        incoming().clientName is string && incoming().clientName.size() > 0 && incoming().clientName.size() <= 200 &&
+        incoming().status in ['Open', 'Partially Paid', 'Closed'];
+      allow delete: if isApprovedTeamMember() && isValidId(reminderId);
+    }
+
+    // Non-Tour / Consulting Income Records
+    match /other_incomes/{incomeId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(incomeId) &&
+        incoming().title is string && incoming().title.size() > 0 && incoming().title.size() <= 200 &&
+        incoming().clientOrAgencyName is string && incoming().clientOrAgencyName.size() > 0 && incoming().clientOrAgencyName.size() <= 200 &&
+        incoming().sourceType in ['Consulting', 'Agency Retainer', 'Commission', 'Advisory', 'Training & Workshops', 'Other'] &&
+        incoming().paymentStatus in ['Paid', 'Invoiced / Pending', 'Received'] &&
+        incoming().date is string && incoming().date.size() == 10 &&
+        incoming().amount is number && incoming().amount >= 0 &&
+        incoming().currency in ['USD', 'EUR', 'GBP', 'ILS', 'JPY', 'AUD', 'CAD', 'CHF'];
+      allow delete: if isApprovedTeamMember() && isValidId(incomeId);
+    }
+
+    // Reusable AI Itinerary Designer Template Days
+    match /day_templates/{templateId} {
+      allow read: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidId(templateId) &&
+        incoming().name is string && incoming().name.size() > 0 && incoming().name.size() <= 200 &&
+        incoming().destination is string && incoming().destination.size() <= 200 &&
+        incoming().summary is string && incoming().summary.size() <= 2000 &&
+        incoming().disallowedWeekdays is list && incoming().disallowedWeekdays.size() <= 7 &&
+        incoming().activities is list && incoming().activities.size() <= 50;
+      allow delete: if isApprovedTeamMember() && isValidId(templateId);
+    }
+
+    // --- Itinerary Reviewer Access & Private Review Comments ---
+    function isValidHex64(val) {
+      return val is string && val.size() == 64 && val.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidCommentKey(val) {
+      return val is string && val.size() >= 32 && val.size() <= 128 && val.matches('^[a-f0-9]{32,128}$');
+    }
+
+    function isValidSafeId(val) {
+      return val is string && val.size() > 0 && val.size() <= 128 && val.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidReviewerConfig(data) {
+      return data.keys().hasAll(['id', 'tripId', 'reviewerEmail', 'reviewerSalt', 'verifierId', 'commentKey', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'tripId', 'reviewerEmail', 'reviewerSalt', 'verifierId', 'commentKey', 'updatedAt', 'updatedBy']) &&
+        isValidSafeId(data.id) &&
+        isValidSafeId(data.tripId) &&
+        data.id == data.tripId &&
+        data.reviewerEmail is string && data.reviewerEmail.size() >= 3 && data.reviewerEmail.size() <= 254 &&
+        data.reviewerSalt is string && data.reviewerSalt.size() >= 16 && data.reviewerSalt.size() <= 128 &&
+        isValidHex64(data.verifierId) &&
+        isValidCommentKey(data.commentKey) &&
+        data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64 &&
+        (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 200));
+    }
+
+    function isValidReviewerVerifier(data) {
+      return data.keys().hasAll(['id', 'tripId', 'reviewerEmail', 'commentKey', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'tripId', 'reviewerEmail', 'commentKey', 'createdAt', 'updatedAt']) &&
+        isValidHex64(data.id) &&
+        isValidSafeId(data.tripId) &&
+        data.reviewerEmail is string && data.reviewerEmail.size() >= 3 && data.reviewerEmail.size() <= 254 &&
+        isValidCommentKey(data.commentKey) &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
+    }
+
+    function isValidReviewComment(data) {
+      return data.keys().hasAll(['id', 'tripId', 'scope', 'authorType', 'authorEmail', 'authorName', 'content', 'commentKey', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'tripId', 'scope', 'dayId', 'dayNumber', 'activityId', 'activityTitle', 'authorType', 'authorEmail', 'authorName', 'content', 'resolved', 'commentKey', 'createdAt', 'updatedAt']) &&
+        isValidSafeId(data.id) &&
+        isValidSafeId(data.tripId) &&
+        data.scope in ['general', 'activity'] &&
+        data.authorType in ['reviewer', 'staff'] &&
+        data.authorEmail is string && data.authorEmail.size() >= 3 && data.authorEmail.size() <= 254 &&
+        data.authorName is string && data.authorName.size() > 0 && data.authorName.size() <= 200 &&
+        data.content is string && data.content.size() > 0 && data.content.size() <= 3000 &&
+        isValidCommentKey(data.commentKey) &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64 &&
+        (!('dayId' in data) || (data.dayId is string && data.dayId.size() <= 128)) &&
+        (!('dayNumber' in data) || (data.dayNumber is number && data.dayNumber >= 1 && data.dayNumber <= 365)) &&
+        (!('activityId' in data) || (data.activityId is string && data.activityId.size() <= 128)) &&
+        (!('activityTitle' in data) || (data.activityTitle is string && data.activityTitle.size() <= 300)) &&
+        (!('resolved' in data) || data.resolved is bool);
+    }
+
+    // Staff-managed reviewer config metadata (single-doc get/write; no plaintext passwords)
+    match /itinerary_reviewer_configs/{tripId} {
+      allow get: if isApprovedTeamMember() && isValidSafeId(tripId);
+      allow list: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidSafeId(tripId) &&
+        isValidReviewerConfig(incoming()) &&
+        incoming().tripId == tripId;
+      allow delete: if isApprovedTeamMember() && isValidSafeId(tripId);
+    }
+
+    // Cryptographic scrypt-derived verifier lookup: STRICTLY get-only (NO list allowed!)
+    match /itinerary_reviewer_verifiers/{verifierId} {
+      allow get: if isValidHex64(verifierId);
+      allow list: if false;
+      allow create, update: if isApprovedTeamMember() && isValidHex64(verifierId) &&
+        isValidReviewerVerifier(incoming()) &&
+        incoming().id == verifierId;
+      allow delete: if isApprovedTeamMember() && isValidHex64(verifierId);
+    }
+
+    // Private reviewer & staff comments on itineraries and activities
+    match /itinerary_review_comments/{commentId} {
+      allow get: if isApprovedTeamMember() && isValidSafeId(commentId);
+      allow list: if isApprovedTeamMember();
+      allow create: if isApprovedTeamMember() && isValidSafeId(commentId) &&
+        isValidReviewComment(incoming()) &&
+        incoming().id == commentId &&
+        exists(/databases/$(database)/documents/itineraries/$(incoming().tripId));
+      allow update: if isApprovedTeamMember() && isValidSafeId(commentId) &&
+        isValidReviewComment(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().tripId == existing().tripId &&
+        incoming().scope == existing().scope &&
+        incoming().authorType == existing().authorType &&
+        incoming().authorEmail == existing().authorEmail &&
+        incoming().commentKey == existing().commentKey &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['content', 'resolved', 'updatedAt']);
+      allow delete: if isApprovedTeamMember() && isValidSafeId(commentId);
+    }
+
+    // --- Tour Hotel Rooming Lists ---
+    function isValidRoomingList(data) {
+      return data.keys().hasAll(['id', 'tripId', 'hotelName', 'rooms', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'tripId', 'hotelId', 'hotelName', 'checkIn', 'checkOut', 'notes', 'rooms', 'createdAt', 'updatedAt', 'lastEditedBy', 'lastEditedByUid', 'lastEditedAt']) &&
+        isValidSafeId(data.id) &&
+        isValidSafeId(data.tripId) &&
+        data.hotelName is string && data.hotelName.size() > 0 && data.hotelName.size() <= 200 &&
+        data.rooms is list && data.rooms.size() <= 200 &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+        (!('hotelId' in data) || (data.hotelId is string && data.hotelId.size() <= 128)) &&
+        (!('checkIn' in data) || (data.checkIn is string && data.checkIn.size() <= 32)) &&
+        (!('checkOut' in data) || (data.checkOut is string && data.checkOut.size() <= 32)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64)) &&
+        (!('lastEditedBy' in data) || (data.lastEditedBy is string && data.lastEditedBy.size() <= 200)) &&
+        (!('lastEditedByUid' in data) || (data.lastEditedByUid is string && data.lastEditedByUid.size() <= 128)) &&
+        (!('lastEditedAt' in data) || (data.lastEditedAt is string && data.lastEditedAt.size() <= 64));
+    }
+
+    match /itinerary_rooming_lists/{roomingListId} {
+      allow get: if isApprovedTeamMember() && isValidSafeId(roomingListId);
+      allow list: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidSafeId(roomingListId) &&
+        isValidRoomingList(incoming()) &&
+        incoming().id == roomingListId;
+      allow delete: if isApprovedTeamMember() && isValidSafeId(roomingListId);
+    }
+
+    // --- Tour Guide Live-Link Credentials & Verification ---
+    function isValidGuideConfig(data) {
+      return data.keys().hasAll(['id', 'tripId', 'guideName', 'guideEmail', 'guideSalt', 'verifierId', 'accessKey', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'tripId', 'guideName', 'guideEmail', 'guideSalt', 'verifierId', 'accessKey', 'updatedAt', 'updatedBy']) &&
+        isValidSafeId(data.id) &&
+        isValidSafeId(data.tripId) &&
+        data.id == data.tripId &&
+        data.guideName is string && data.guideName.size() > 0 && data.guideName.size() <= 200 &&
+        data.guideEmail is string && data.guideEmail.size() >= 3 && data.guideEmail.size() <= 254 &&
+        data.guideSalt is string && data.guideSalt.size() >= 16 && data.guideSalt.size() <= 128 &&
+        isValidHex64(data.verifierId) &&
+        isValidCommentKey(data.accessKey) &&
+        data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64 &&
+        (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 200));
+    }
+
+    function isValidGuideVerifier(data) {
+      return data.keys().hasAll(['id', 'tripId', 'guideName', 'guideEmail', 'accessKey', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'tripId', 'guideName', 'guideEmail', 'accessKey', 'createdAt', 'updatedAt']) &&
+        isValidHex64(data.id) &&
+        isValidSafeId(data.tripId) &&
+        data.guideName is string && data.guideName.size() > 0 && data.guideName.size() <= 200 &&
+        data.guideEmail is string && data.guideEmail.size() >= 3 && data.guideEmail.size() <= 254 &&
+        isValidCommentKey(data.accessKey) &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
+    }
+
+    // Staff-managed guide portal configuration metadata (no plaintext passwords)
+    match /itinerary_guide_configs/{tripId} {
+      allow get: if isApprovedTeamMember() && isValidSafeId(tripId);
+      allow list: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidSafeId(tripId) &&
+        isValidGuideConfig(incoming()) &&
+        incoming().tripId == tripId;
+      allow delete: if isApprovedTeamMember() && isValidSafeId(tripId);
+    }
+
+    // Cryptographic scrypt-derived guide verifier lookup: STRICTLY get-only (NO list allowed!)
+    match /itinerary_guide_verifiers/{verifierId} {
+      allow get: if isValidHex64(verifierId);
+      allow list: if false;
+      allow create, update: if isApprovedTeamMember() && isValidHex64(verifierId) &&
+        isValidGuideVerifier(incoming()) &&
+        incoming().id == verifierId;
+      allow delete: if isApprovedTeamMember() && isValidHex64(verifierId);
+    }
+
+    // --- Tour Group Flights & Ticketing Deadlines ---
+    function isValidFlightLeg(leg) {
+      return leg is map &&
+        leg.keys().hasOnly(['airline', 'flightNumber', 'departureAirport', 'arrivalAirport', 'departureDate', 'departureTime', 'arrivalDate', 'arrivalTime']) &&
+        (!('airline' in leg) || (leg.airline is string && leg.airline.size() <= 120)) &&
+        (!('flightNumber' in leg) || (leg.flightNumber is string && leg.flightNumber.size() <= 40)) &&
+        (!('departureAirport' in leg) || (leg.departureAirport is string && leg.departureAirport.size() <= 120)) &&
+        (!('arrivalAirport' in leg) || (leg.arrivalAirport is string && leg.arrivalAirport.size() <= 120)) &&
+        (!('departureDate' in leg) || (leg.departureDate is string && leg.departureDate.size() <= 32)) &&
+        (!('departureTime' in leg) || (leg.departureTime is string && leg.departureTime.size() <= 20)) &&
+        (!('arrivalDate' in leg) || (leg.arrivalDate is string && leg.arrivalDate.size() <= 32)) &&
+        (!('arrivalTime' in leg) || (leg.arrivalTime is string && leg.arrivalTime.size() <= 20));
+    }
+
+    function isValidItineraryFlight(data) {
+      return data.keys().hasAll(['id', 'tripId', 'createdAt']) &&
+        data.keys().hasOnly([
+          'id', 'tripId', 'groupLabel', 'bookingReference',
+          'arrivalFlight', 'departureFlight', 'ticketsPurchased',
+          'depositPaymentDeadline', 'depositDeadlineAssigneeId', 'depositPaymentStatus',
+          'lastDayToReduceNumbers', 'reduceNumbersAssigneeId',
+          'lastDayToPayBalance', 'payBalanceAssigneeId', 'balancePaymentStatus',
+          'lastDayToSubmitNames', 'submitNamesAssigneeId',
+          'notes', 'createdAt', 'updatedAt', 'lastEditedBy', 'lastEditedByUid', 'lastEditedAt'
+        ]) &&
+        isValidSafeId(data.id) &&
+        isValidSafeId(data.tripId) &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+        (!('groupLabel' in data) || (data.groupLabel is string && data.groupLabel.size() <= 200)) &&
+        (!('bookingReference' in data) || (data.bookingReference is string && data.bookingReference.size() <= 100)) &&
+        (!('arrivalFlight' in data) || isValidFlightLeg(data.arrivalFlight)) &&
+        (!('departureFlight' in data) || isValidFlightLeg(data.departureFlight)) &&
+        (!('ticketsPurchased' in data) || (data.ticketsPurchased is number && data.ticketsPurchased >= 0 && data.ticketsPurchased <= 10000)) &&
+        (!('depositPaymentDeadline' in data) || (data.depositPaymentDeadline is string && data.depositPaymentDeadline.size() <= 32)) &&
+        (!('depositDeadlineAssigneeId' in data) || (data.depositDeadlineAssigneeId is string && data.depositDeadlineAssigneeId.size() <= 128)) &&
+        (!('depositPaymentStatus' in data) || data.depositPaymentStatus in ['Pending', 'Partially Paid', 'Paid', 'Not Required', 'Overdue']) &&
+        (!('lastDayToReduceNumbers' in data) || (data.lastDayToReduceNumbers is string && data.lastDayToReduceNumbers.size() <= 32)) &&
+        (!('reduceNumbersAssigneeId' in data) || (data.reduceNumbersAssigneeId is string && data.reduceNumbersAssigneeId.size() <= 128)) &&
+        (!('lastDayToPayBalance' in data) || (data.lastDayToPayBalance is string && data.lastDayToPayBalance.size() <= 32)) &&
+        (!('payBalanceAssigneeId' in data) || (data.payBalanceAssigneeId is string && data.payBalanceAssigneeId.size() <= 128)) &&
+        (!('balancePaymentStatus' in data) || data.balancePaymentStatus in ['Pending', 'Partially Paid', 'Paid', 'Not Required', 'Overdue']) &&
+        (!('lastDayToSubmitNames' in data) || (data.lastDayToSubmitNames is string && data.lastDayToSubmitNames.size() <= 32)) &&
+        (!('submitNamesAssigneeId' in data) || (data.submitNamesAssigneeId is string && data.submitNamesAssigneeId.size() <= 128)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 3000)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64)) &&
+        (!('lastEditedBy' in data) || (data.lastEditedBy is string && data.lastEditedBy.size() <= 200)) &&
+        (!('lastEditedByUid' in data) || (data.lastEditedByUid is string && data.lastEditedByUid.size() <= 128)) &&
+        (!('lastEditedAt' in data) || (data.lastEditedAt is string && data.lastEditedAt.size() <= 64));
+    }
+
+    match /itinerary_flights/{flightId} {
+      allow get: if isApprovedTeamMember() && isValidSafeId(flightId);
+      allow list: if isApprovedTeamMember();
+      allow create, update: if isApprovedTeamMember() && isValidSafeId(flightId) &&
+        isValidItineraryFlight(incoming()) &&
+        incoming().id == flightId;
+      allow delete: if isApprovedTeamMember() && isValidSafeId(flightId);
+    }
+
+    // --- Individual Employee Google Workspace Gmail Integration (Server-Only Token & Settings Isolation) ---
+    // Encrypted OAuth refresh/access tokens: strictly inaccessible to all browser clients (including subcollections).
+    // Only Firebase Cloud Functions (Admin SDK) may read or write these documents.
+    match /gmail_connections/{document=**} {
+      allow read, write: if false;
+    }
+
+    // One-time CSRF + PKCE OAuth state tokens: strictly server-only.
+    match /gmail_oauth_states/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Duplicate-send prevention idempotency locks: strictly server-only.
+    match /gmail_send_idempotency/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Per-employee email signature settings: managed exclusively via authenticated gmailAction Cloud Function.
+    match /gmail_user_settings/{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Anonymous Tour Feedback Surveys ---
+    function isValidSurveyRating(val) {
+      return val is int && val >= 1 && val <= 5;
+    }
+
+    function isValidSurveyRatedEntry(entry) {
+      return entry is map &&
+        entry.keys().hasAll(['itemId', 'label', 'rating']) &&
+        entry.keys().hasOnly(['itemId', 'label', 'dayNumber', 'rating']) &&
+        entry.itemId is string && entry.itemId.size() > 0 && entry.itemId.size() <= 160 &&
+        entry.label is string && entry.label.size() > 0 && entry.label.size() <= 300 &&
+        isValidSurveyRating(entry.rating) &&
+        (!('dayNumber' in entry) || (entry.dayNumber is int && entry.dayNumber >= 1 && entry.dayNumber <= 365));
+    }
+
+    function isValidSurveyResponse(data) {
+      return data.keys().hasAll(['id', 'tripId', 'submittedAt', 'activityRatings', 'hotelRatings']) &&
+        data.keys().hasOnly([
+          'id', 'tripId', 'submittedAt', 'activityRatings',
+          'guideRating', 'guideName', 'driverRating', 'driverName',
+          'hotelRatings', 'overallComment'
+        ]) &&
+        isValidSafeId(data.id) &&
+        isValidSafeId(data.tripId) &&
+        data.submittedAt is string && data.submittedAt.size() > 0 && data.submittedAt.size() <= 64 &&
+        data.activityRatings is list && data.activityRatings.size() <= 100 &&
+        (data.activityRatings.size() == 0 || isValidSurveyRatedEntry(data.activityRatings[0])) &&
+        data.hotelRatings is list && data.hotelRatings.size() <= 50 &&
+        (data.hotelRatings.size() == 0 || isValidSurveyRatedEntry(data.hotelRatings[0])) &&
+        (!('guideRating' in data) || isValidSurveyRating(data.guideRating)) &&
+        (!('guideName' in data) || (data.guideName is string && data.guideName.size() <= 200)) &&
+        (!('driverRating' in data) || isValidSurveyRating(data.driverRating)) &&
+        (!('driverName' in data) || (data.driverName is string && data.driverName.size() <= 200)) &&
+        (!('overallComment' in data) || (data.overallComment is string && data.overallComment.size() <= 2000)) &&
+        (data.activityRatings.size() > 0 || data.hotelRatings.size() > 0 || 'guideRating' in data || 'driverRating' in data);
+    }
+
+    // Anonymous guest feedback submissions: anyone with a live survey link for an existing itinerary
+    // may create an immutable anonymous response; operators may read/list and remove test responses.
+    match /itinerary_feedback_surveys/{responseId} {
+      allow get: if isApprovedTeamMember() && isValidSafeId(responseId);
+      allow list: if isApprovedTeamMember();
+      allow create: if isValidSafeId(responseId) &&
+        isValidSurveyResponse(incoming()) &&
+        incoming().id == responseId &&
+        exists(/databases/$(database)/documents/itineraries/$(incoming().tripId));
+      allow update: if false;
+      allow delete: if isApprovedTeamMember() && isValidSafeId(responseId);
+    }
+  }
+}
+

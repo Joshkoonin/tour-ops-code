@@ -1,0 +1,820 @@
+{
+  "entities": {
+    "Itinerary": {
+      "title": "Itinerary",
+      "description": "A comprehensive tour trip itinerary with scheduled days, activities, and pricing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 200 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "destination": { "type": "string", "maxLength": 200 },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "endDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["Draft", "Proposed", "Confirmed", "In Progress", "completed but not cost reconciled", "completed and reconciled", "Completed", "Cancelled"] },
+        "leadStaffId": { "type": "string", "maxLength": 128 },
+        "partySize": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "totalClientPrice": { "type": "number" },
+        "depositRequired": { "type": "number" },
+        "heroImage": { "type": "string", "maxLength": 2000 },
+        "guideSupplierId": { "type": "string", "maxLength": 128 },
+        "guideName": { "type": "string", "maxLength": 200 },
+        "driverName": { "type": "string", "maxLength": 200 },
+        "overview": { "type": "string", "maxLength": 10000 },
+        "days": { "type": "array" },
+        "highlights": { "type": "array" },
+        "inclusions": { "type": "array" },
+        "exclusions": { "type": "array" },
+        "clientNotes": { "type": "string", "maxLength": 5000 },
+        "generalNotes": { "type": "string", "maxLength": 15000 },
+        "mealPlan": { "type": "string", "enum": ["no_meals_provided", "breakfast_daily", "breakfast_and_dinner_daily"] },
+        "crewCostConfig": { "type": "object" },
+        "generalProjectedCosts": { "type": "array" },
+        "hasReviewer": { "type": "boolean" },
+        "reviewerSalt": { "type": "string", "maxLength": 128 },
+        "hasGuideAccess": { "type": "boolean" },
+        "guideSalt": { "type": "string", "maxLength": 128 },
+        "lastUpdated": { "type": "string", "maxLength": 64 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "code", "title", "clientId", "status"]
+    },
+    "Hotel": {
+      "title": "Hotel",
+      "description": "Hotel accommodation details and contracted rates",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 100 },
+        "country": { "type": "string", "maxLength": 100 },
+        "address": { "type": "string", "maxLength": 300 },
+        "starRating": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 2000 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "roomType": { "type": "string", "maxLength": 100 },
+        "boardBasis": { "type": "string", "maxLength": 50 },
+        "amenities": { "type": "array" },
+        "checkInTime": { "type": "string", "maxLength": 20 },
+        "checkOutTime": { "type": "string", "maxLength": 20 },
+        "contactPhone": { "type": "string", "maxLength": 50 },
+        "pricePerNight": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "city", "country"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Tour supplier or contractor including lone provider settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 50 },
+        "isLoneProvider": { "type": "boolean" },
+        "loneProviderType": { "type": "string", "maxLength": 100 },
+        "city": { "type": "string", "maxLength": 100 },
+        "country": { "type": "string", "maxLength": 100 },
+        "contactPerson": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "whatsappNumber": { "type": "string", "maxLength": 50 },
+        "rating": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 5000 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "category"]
+    },
+    "SupplierBooking": {
+      "title": "SupplierBooking",
+      "description": "Reserved supplier booking tied to a trip",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "tripId": { "type": "string", "maxLength": 128 },
+        "serviceDescription": { "type": "string", "maxLength": 1000 },
+        "date": { "type": "string", "maxLength": 32 },
+        "startTime": { "type": "string", "maxLength": 20 },
+        "endTime": { "type": "string", "maxLength": 20 },
+        "guestsCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Requested", "Confirmed", "Voucher Issued", "Paid", "Cancelled"] },
+        "confirmationNumber": { "type": "string", "maxLength": 100 },
+        "voucherNumber": { "type": "string", "maxLength": 100 },
+        "cost": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "notes": { "type": "string", "maxLength": 5000 },
+        "autoRemindersEnabled": { "type": "boolean" },
+        "whatsappReminderStatus": { "type": "string", "enum": ["Scheduled", "Sent", "Failed", "Disabled"] },
+        "whatsappReminderSentAt": { "type": "string", "maxLength": 64 },
+        "whatsappReminderSentBy": { "type": "string", "maxLength": 200 },
+        "whatsappMessageId": { "type": "string", "maxLength": 200 },
+        "whatsappReminderError": { "type": "string", "maxLength": 1000 },
+        "whatsappLastTestDate": { "type": "string", "maxLength": 32 },
+        "whatsappLastTestSentAt": { "type": "string", "maxLength": 64 },
+        "emailReminderStatus": { "type": "string", "enum": ["Scheduled", "Sent", "Failed", "Disabled"] },
+        "emailReminderSentAt": { "type": "string", "maxLength": 64 },
+        "sourceActivityId": { "type": "string", "maxLength": 128 },
+        "sourceType": { "type": "string", "enum": ["activity", "general_cost", "tour_guide", "manual"] },
+        "sourceItineraryCode": { "type": "string", "maxLength": 64 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "supplierId", "tripId", "date", "status"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Customer VIP record with travel requirements and contact details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "email": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "companyOrFamily": { "type": "string", "maxLength": 200 },
+        "vipTier": { "type": "string", "maxLength": 50 },
+        "nationality": { "type": "string", "maxLength": 100 },
+        "dietaryRestrictions": { "type": "array" },
+        "preferences": { "type": "array" },
+        "passportExpiry": { "type": "string", "maxLength": 32 },
+        "emergencyContact": { "type": "object" },
+        "notes": { "type": "string", "maxLength": 5000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name"]
+    },
+    "CommunicationRecord": {
+      "title": "CommunicationRecord",
+      "description": "Client interaction history record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "staffId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 32 },
+        "type": { "type": "string", "maxLength": 50 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 5000 },
+        "nextFollowUpDate": { "type": "string", "maxLength": 32 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "clientId", "date", "subject"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Staff action item, tour checklist, or booking task",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "tripId": { "type": "string", "maxLength": 128 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "assignedStaffId": { "type": "string", "maxLength": 128 },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Urgent"] },
+        "status": { "type": "string", "enum": ["Todo", "In Progress", "Review", "Completed"] },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "isReminder": { "type": "boolean" },
+        "category": { "type": "string", "maxLength": 50 },
+        "completedAt": { "type": "string", "maxLength": 64 },
+        "isSnoozed": { "type": "boolean" },
+        "snoozedUntil": { "type": "string", "maxLength": 32 },
+        "linkedFlightId": { "type": "string", "maxLength": 128 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "assignedStaffId", "status"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Customer invoice with payment schedule and records",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "tripId": { "type": "string", "maxLength": 128 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "issueDate": { "type": "string", "maxLength": 32 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "currency": { "type": "string", "maxLength": 10 },
+        "totalAmount": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "status": { "type": "string", "enum": ["Draft", "Sent", "Partially Paid", "Paid", "Overdue"] },
+        "items": { "type": "array" },
+        "payments": { "type": "array" },
+        "paymentTerms": { "type": "string", "maxLength": 1000 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "invoiceNumber", "status"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Company operational expense or tour disbursement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "tripId": { "type": "string", "maxLength": 128 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 50 },
+        "date": { "type": "string", "maxLength": 32 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "convertedAmountUSD": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Paid", "Reimbursed"] },
+        "paymentMethod": { "type": "string", "maxLength": 50 },
+        "isGeneralOverhead": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "amount", "paymentStatus"]
+    },
+    "ActivityCatalogItem": {
+      "title": "ActivityCatalogItem",
+      "description": "Pre-configured tour activity in the library",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "durationHours": { "type": "number" },
+        "category": { "type": "string", "maxLength": 50 },
+        "location": { "type": "string", "maxLength": 150 },
+        "costEstimate": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "keyword": { "type": "string", "maxLength": 50 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name"]
+    },
+    "SavedDescriptionSnippet": {
+      "title": "SavedDescriptionSnippet",
+      "description": "Reusable copywriting snippet for itinerary building",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "keywords": { "type": "array" },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 50 },
+        "location": { "type": "string", "maxLength": 150 },
+        "defaultDurationHours": { "type": "number" },
+        "description": { "type": "string", "maxLength": 5000 },
+        "costEstimate": { "type": "number" },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "description"]
+    },
+    "SupplierInvoice": {
+      "title": "SupplierInvoice",
+      "description": "Accounts payable invoice received from a tour supplier",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "tripId": { "type": "string", "maxLength": 128 },
+        "issueDate": { "type": "string", "maxLength": 32 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Draft", "Pending Review", "Approved", "Paid", "Overdue"] },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "invoiceNumber", "supplierId", "amount", "status"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Internal staff team directory profile and contact info",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 100 },
+        "skills": { "type": "array" },
+        "bio": { "type": "string", "maxLength": 2000 },
+        "email": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "avatar": { "type": "string", "maxLength": 2000 },
+        "activeLocation": { "type": "string", "maxLength": 100 },
+        "isApproved": { "type": "boolean" },
+        "isAdmin": { "type": "boolean" },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "role", "email"]
+    },
+    "ApprovedMember": {
+      "title": "ApprovedMember",
+      "description": "Google authenticated user account with team access approval status",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 150 },
+        "displayName": { "type": "string", "maxLength": 150 },
+        "photoURL": { "type": "string", "maxLength": 2000 },
+        "role": { "type": "string", "enum": ["admin", "staff"] },
+        "status": { "type": "string", "enum": ["approved", "pending", "rejected"] },
+        "approvedAt": { "type": "string", "maxLength": 64 },
+        "approvedBy": { "type": "string", "maxLength": 150 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "lastLoginAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "email", "status"]
+    },
+    "WorkspaceSettings": {
+      "title": "WorkspaceSettings",
+      "description": "Shared company logo, exchange rates, and global preferences",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "companyLogo": { "type": "string", "maxLength": 2000 },
+        "exchangeRates": { "type": "object" },
+        "fxAutoSync": { "type": "object" },
+        "templates": { "type": "array" },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id"]
+    },
+    "ItineraryPassport": {
+      "title": "ItineraryPassport",
+      "description": "Participant information record for a tour itinerary including passport, dietary, religious observance, medical/allergies, and notes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tripId": { "type": "string", "maxLength": 128 },
+        "participantName": { "type": "string", "maxLength": 200 },
+        "nationality": { "type": "string", "maxLength": 100 },
+        "passportNumber": { "type": "string", "maxLength": 100 },
+        "dateOfIssue": { "type": "string", "maxLength": 32 },
+        "dateOfExpiry": { "type": "string", "maxLength": 32 },
+        "insurancePolicyNumber": { "type": "string", "maxLength": 150 },
+        "dietaryRequirements": { "type": "string", "maxLength": 2000 },
+        "religiousObservance": { "type": "string", "maxLength": 2000 },
+        "allergiesMedical": { "type": "string", "maxLength": 2000 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["id", "tripId", "participantName"]
+    },
+    "ItineraryRoomingList": {
+      "title": "ItineraryRoomingList",
+      "description": "Hotel rooming list for a tour itinerary assigning participants to hotel rooms",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hotelId": { "type": "string", "maxLength": 128 },
+        "hotelName": { "type": "string", "maxLength": 200 },
+        "checkIn": { "type": "string", "maxLength": 32 },
+        "checkOut": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "rooms": { "type": "array" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "tripId", "hotelName", "rooms", "createdAt"]
+    },
+    "MorningDocument": {
+      "title": "MorningDocument",
+      "description": "Official or previewed Morning (Green Invoice) accounting document for IPCS Holdings Limited",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "companyName": { "type": "string", "maxLength": 120 },
+        "environment": { "type": "string", "enum": ["sandbox", "production"] },
+        "issueState": { "type": "string", "enum": ["issued-live", "preview-only-unissued"] },
+        "type": { "type": "number" },
+        "hebrewName": { "type": "string", "maxLength": 64 },
+        "officialMorningId": { "type": "string", "maxLength": 128 },
+        "officialNumber": { "type": "string", "maxLength": 64 },
+        "pdfUrl": { "type": "string", "maxLength": 2000 },
+        "allocationNumber": { "type": "string", "maxLength": 64 },
+        "date": { "type": "string", "maxLength": 32 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "currency": { "type": "string", "maxLength": 10 },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["Unpaid", "Partially Paid", "Paid", "Not Applicable"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "companyName", "type", "hebrewName", "date", "currency", "paymentStatus"]
+    },
+    "MorningReminder": {
+      "title": "MorningReminder",
+      "description": "Payment reminder linked to a Morning document or standalone deposit/balance due",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "companyName": { "type": "string", "maxLength": 120 },
+        "sourceType": { "type": "string", "enum": ["morning-document", "standalone-deposit", "standalone-balance"] },
+        "morningDocumentId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 250 },
+        "clientName": { "type": "string", "maxLength": 200 },
+        "currency": { "type": "string", "maxLength": 10 },
+        "totalDue": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "assignedStaffId": { "type": "string", "maxLength": 128 },
+        "assignedStaffName": { "type": "string", "maxLength": 200 },
+        "linkedTaskId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["Open", "Partially Paid", "Closed"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "companyName", "sourceType", "title", "clientName", "currency", "status"]
+    },
+    "OtherIncome": {
+      "title": "OtherIncome",
+      "description": "Non-tour business income such as consulting for other tour agencies, retainers, and commissions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "sourceType": { "type": "string", "enum": ["Consulting", "Agency Retainer", "Commission", "Advisory", "Training & Workshops", "Other"] },
+        "clientOrAgencyName": { "type": "string", "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 32 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "EUR", "GBP", "ILS", "JPY", "AUD", "CAD", "CHF"] },
+        "paymentStatus": { "type": "string", "enum": ["Paid", "Invoiced / Pending", "Received"] },
+        "invoiceReference": { "type": "string", "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "sourceType", "clientOrAgencyName", "date", "amount", "currency", "paymentStatus"]
+    },
+    "DayTemplate": {
+      "title": "DayTemplate",
+      "description": "Reusable multi-activity itinerary day blueprint with weekday constraints and optional lone provider links",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "destination": { "type": "string", "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "disallowedWeekdays": { "type": "array" },
+        "requiredWeekdays": { "type": "array" },
+        "excludeJewishIsraeliHolidays": { "type": "boolean" },
+        "mustNotBeFirstDay": { "type": "boolean" },
+        "requiredStayLocation": { "type": "string", "maxLength": 200 },
+        "preferredPosition": { "type": "string", "enum": ["any", "first", "last"] },
+        "pairedTemplateId": { "type": "string", "maxLength": 128 },
+        "pairingMode": { "type": "string", "enum": ["adjacent_either", "immediately_before", "immediately_after"] },
+        "recommendedHotelName": { "type": "string", "maxLength": 200 },
+        "customDayStartTime": { "type": "string", "maxLength": 10 },
+        "customLastActivityTime": { "type": "string", "maxLength": 10 },
+        "customDayEndTime": { "type": "string", "maxLength": 10 },
+        "customMinGapMinutes": { "type": "number" },
+        "customLunchWindowStart": { "type": "string", "maxLength": 10 },
+        "customLunchWindowEnd": { "type": "string", "maxLength": 10 },
+        "disableAutoLunch": { "type": "boolean" },
+        "aiRuleNotes": { "type": "string", "maxLength": 2000 },
+        "tags": { "type": "array" },
+        "activities": { "type": "array" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "destination", "summary", "disallowedWeekdays", "activities"]
+    },
+    "ItineraryReviewerConfig": {
+      "title": "ItineraryReviewerConfig",
+      "description": "Staff-managed reviewer configuration for an itinerary (never stores plaintext password)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewerEmail": { "type": "string", "maxLength": 254 },
+        "reviewerSalt": { "type": "string", "maxLength": 128 },
+        "verifierId": { "type": "string", "maxLength": 128, "pattern": "^[a-f0-9]{64}$" },
+        "commentKey": { "type": "string", "maxLength": 128, "pattern": "^[a-f0-9]{32,128}$" },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "updatedBy": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["id", "tripId", "reviewerEmail", "reviewerSalt", "verifierId", "commentKey", "updatedAt"]
+    },
+    "ItineraryReviewerVerifier": {
+      "title": "ItineraryReviewerVerifier",
+      "description": "Cryptographic scrypt-derived verifier lookup document (get-only by exact verifierId)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-f0-9]{64}$" },
+        "tripId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewerEmail": { "type": "string", "maxLength": 254 },
+        "commentKey": { "type": "string", "maxLength": 128, "pattern": "^[a-f0-9]{32,128}$" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "tripId", "reviewerEmail", "commentKey", "createdAt", "updatedAt"]
+    },
+    "ItineraryReviewComment": {
+      "title": "ItineraryReviewComment",
+      "description": "Private review comments on an itinerary (general or per-activity) visible only to the designated reviewer and logged-in staff",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scope": { "type": "string", "enum": ["general", "activity"] },
+        "dayId": { "type": "string", "maxLength": 128 },
+        "dayNumber": { "type": "number" },
+        "activityId": { "type": "string", "maxLength": 128 },
+        "activityTitle": { "type": "string", "maxLength": 300 },
+        "authorType": { "type": "string", "enum": ["reviewer", "staff"] },
+        "authorEmail": { "type": "string", "maxLength": 254 },
+        "authorName": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 3000 },
+        "resolved": { "type": "boolean" },
+        "commentKey": { "type": "string", "maxLength": 128, "pattern": "^[a-f0-9]{32,128}$" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "tripId", "scope", "authorType", "authorEmail", "authorName", "content", "commentKey", "createdAt", "updatedAt"]
+    },
+    "ItineraryGuideConfig": {
+      "title": "ItineraryGuideConfig",
+      "description": "Staff-managed guide portal access configuration per itinerary (never stores plaintext password)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "guideName": { "type": "string", "maxLength": 200 },
+        "guideEmail": { "type": "string", "maxLength": 254 },
+        "guideSalt": { "type": "string", "maxLength": 128 },
+        "verifierId": { "type": "string", "maxLength": 128, "pattern": "^[a-f0-9]{64}$" },
+        "accessKey": { "type": "string", "maxLength": 128, "pattern": "^[a-f0-9]{32,128}$" },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "updatedBy": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["id", "tripId", "guideName", "guideEmail", "guideSalt", "verifierId", "accessKey", "updatedAt"]
+    },
+    "ItineraryGuideVerifier": {
+      "title": "ItineraryGuideVerifier",
+      "description": "Cryptographic scrypt-derived guide verifier lookup document (get-only by exact verifierId)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-f0-9]{64}$" },
+        "tripId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "guideName": { "type": "string", "maxLength": 200 },
+        "guideEmail": { "type": "string", "maxLength": 254 },
+        "accessKey": { "type": "string", "maxLength": 128, "pattern": "^[a-f0-9]{32,128}$" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "tripId", "guideName", "guideEmail", "accessKey", "createdAt", "updatedAt"]
+    },
+    "ItineraryFlight": {
+      "title": "ItineraryFlight",
+      "description": "Group flight booking record for a tour itinerary with arrival/departure details, ticketing, payment statuses, and staff deadline reminders",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupLabel": { "type": "string", "maxLength": 200 },
+        "bookingReference": { "type": "string", "maxLength": 100 },
+        "arrivalFlight": { "type": "object" },
+        "departureFlight": { "type": "object" },
+        "ticketsPurchased": { "type": "number" },
+        "depositPaymentDeadline": { "type": "string", "maxLength": 32 },
+        "depositDeadlineAssigneeId": { "type": "string", "maxLength": 128 },
+        "depositPaymentStatus": { "type": "string", "enum": ["Pending", "Partially Paid", "Paid", "Not Required", "Overdue"] },
+        "lastDayToReduceNumbers": { "type": "string", "maxLength": 32 },
+        "reduceNumbersAssigneeId": { "type": "string", "maxLength": 128 },
+        "lastDayToPayBalance": { "type": "string", "maxLength": 32 },
+        "payBalanceAssigneeId": { "type": "string", "maxLength": 128 },
+        "balancePaymentStatus": { "type": "string", "enum": ["Pending", "Partially Paid", "Paid", "Not Required", "Overdue"] },
+        "lastDayToSubmitNames": { "type": "string", "maxLength": 32 },
+        "submitNamesAssigneeId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "lastEditedBy": { "type": "string", "maxLength": 200 },
+        "lastEditedByUid": { "type": "string", "maxLength": 128 },
+        "lastEditedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "tripId", "createdAt"]
+    },
+    "GmailUserSettings": {
+      "title": "GmailUserSettings",
+      "description": "Per-employee individual Gmail signature preferences isolated to the authenticated owner UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "ownerEmail": { "type": "string", "maxLength": 254 },
+        "signatureEnabled": { "type": "boolean" },
+        "signatureText": { "type": "string", "maxLength": 4000 },
+        "signatureHtml": { "type": "string", "maxLength": 8000 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "ownerEmail", "signatureEnabled", "signatureText", "signatureHtml", "updatedAt"]
+    },
+    "GmailServerOnlyRecord": {
+      "title": "GmailServerOnlyRecord",
+      "description": "Server-only Cloud Functions record (encrypted OAuth tokens, one-time CSRF state, or send idempotency lock) with browser access denied",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 }
+      }
+    },
+    "ItineraryFeedbackSurveyResponse": {
+      "title": "ItineraryFeedbackSurveyResponse",
+      "description": "Anonymous post-tour feedback survey submission containing 1-5 ratings for included activities, guide, driver, and hotels stayed at",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submittedAt": { "type": "string", "maxLength": 64 },
+        "activityRatings": { "type": "array", "description": "Up to 100 rated activity items (rating 1-5)" },
+        "guideRating": { "type": "number", "description": "Integer rating from 1 (worst) to 5 (best)" },
+        "guideName": { "type": "string", "maxLength": 200 },
+        "driverRating": { "type": "number", "description": "Integer rating from 1 (worst) to 5 (best)" },
+        "driverName": { "type": "string", "maxLength": 200 },
+        "hotelRatings": { "type": "array", "description": "Up to 50 rated hotel items (rating 1-5)" },
+        "overallComment": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["id", "tripId", "submittedAt", "activityRatings", "hotelRatings"]
+    }
+  },
+  "firestore": {
+    "/itineraries/{itineraryId}": {
+      "schema": "Itinerary",
+      "description": "Collection of all tour itineraries and travel proposals"
+    },
+    "/itinerary_passports/{passportId}": {
+      "schema": "ItineraryPassport",
+      "description": "Collection of itinerary participant passport records"
+    },
+    "/hotels/{hotelId}": {
+      "schema": "Hotel",
+      "description": "Collection of accommodation hotel partners"
+    },
+    "/suppliers/{supplierId}": {
+      "schema": "Supplier",
+      "description": "Collection of suppliers and lone providers"
+    },
+    "/supplier_bookings/{bookingId}": {
+      "schema": "SupplierBooking",
+      "description": "Collection of reserved supplier bookings"
+    },
+    "/clients/{clientId}": {
+      "schema": "Client",
+      "description": "Collection of VIP client profiles"
+    },
+    "/communications/{communicationId}": {
+      "schema": "CommunicationRecord",
+      "description": "Collection of client communication logs"
+    },
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Collection of staff tasks and booking checklists"
+    },
+    "/invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Collection of client invoices and payments"
+    },
+    "/expenses/{expenseId}": {
+      "schema": "Expense",
+      "description": "Collection of company expenses and disbursements"
+    },
+    "/activity_catalog/{activityId}": {
+      "schema": "ActivityCatalogItem",
+      "description": "Collection of activity library items"
+    },
+    "/saved_descriptions/{snippetId}": {
+      "schema": "SavedDescriptionSnippet",
+      "description": "Collection of reusable snippet descriptions"
+    },
+    "/supplier_invoices/{invoiceId}": {
+      "schema": "SupplierInvoice",
+      "description": "Collection of accounts payable supplier invoices"
+    },
+    "/staff/{staffId}": {
+      "schema": "StaffMember",
+      "description": "Collection of internal staff directory profiles"
+    },
+    "/approved_members/{memberUid}": {
+      "schema": "ApprovedMember",
+      "description": "Collection of approved team members authorized to access the shared workspace"
+    },
+    "/admins/{adminUid}": {
+      "schema": "ApprovedMember",
+      "description": "Collection of administrator credentials for role lookup"
+    },
+    "/workspace_settings/{settingId}": {
+      "schema": "WorkspaceSettings",
+      "description": "Shared workspace branding and exchange rates configuration"
+    },
+    "/morning_documents/{docId}": {
+      "schema": "MorningDocument",
+      "description": "Morning (Green Invoice) accounting documents issued or prepared for IPCS Holdings Limited"
+    },
+    "/morning_reminders/{reminderId}": {
+      "schema": "MorningReminder",
+      "description": "Morning accounting payment reminders and partial payment trackers"
+    },
+    "/other_incomes/{incomeId}": {
+      "schema": "OtherIncome",
+      "description": "Non-tour business income (consulting, agency retainers, commissions, advisory)"
+    },
+    "/day_templates/{templateId}": {
+      "schema": "DayTemplate",
+      "description": "Reusable template days for the AI Itinerary Designer with weekday rules and supplier links"
+    },
+    "/itinerary_reviewer_configs/{tripId}": {
+      "schema": "ItineraryReviewerConfig",
+      "description": "Staff-managed reviewer configuration metadata per itinerary"
+    },
+    "/itinerary_reviewer_verifiers/{verifierId}": {
+      "schema": "ItineraryReviewerVerifier",
+      "description": "Get-only scrypt-derived reviewer verification records"
+    },
+    "/itinerary_review_comments/{commentId}": {
+      "schema": "ItineraryReviewComment",
+      "description": "Private reviewer and staff comments on itineraries and individual activities"
+    },
+    "/itinerary_rooming_lists/{roomingListId}": {
+      "schema": "ItineraryRoomingList",
+      "description": "Hotel rooming lists per tour itinerary"
+    },
+    "/itinerary_guide_configs/{tripId}": {
+      "schema": "ItineraryGuideConfig",
+      "description": "Staff-managed guide portal configuration metadata per itinerary"
+    },
+    "/itinerary_guide_verifiers/{verifierId}": {
+      "schema": "ItineraryGuideVerifier",
+      "description": "Get-only scrypt-derived tour guide verification records"
+    },
+    "/itinerary_flights/{flightId}": {
+      "schema": "ItineraryFlight",
+      "description": "Group flight bookings, payment deadlines, and ticketing milestones per tour itinerary"
+    },
+    "/gmail_connections/{userId}": {
+      "schema": "GmailServerOnlyRecord",
+      "description": "Server-only AES-256-GCM encrypted per-employee Gmail OAuth tokens (browser access denied)"
+    },
+    "/gmail_oauth_states/{stateId}": {
+      "schema": "GmailServerOnlyRecord",
+      "description": "Server-only one-time OAuth CSRF state and PKCE verifier records (browser access denied)"
+    },
+    "/gmail_send_idempotency/{keyId}": {
+      "schema": "GmailServerOnlyRecord",
+      "description": "Server-only duplicate email send prevention locks (browser access denied)"
+    },
+    "/gmail_user_settings/{userId}": {
+      "schema": "GmailUserSettings",
+      "description": "Individual employee email signature settings isolated strictly to owner UID"
+    },
+    "/itinerary_feedback_surveys/{responseId}": {
+      "schema": "ItineraryFeedbackSurveyResponse",
+      "description": "Anonymous guest feedback survey submissions for a tour itinerary (public create, operator read/delete, immutable updates)"
+    }
+  }
+}

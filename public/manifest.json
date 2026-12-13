@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "TourOps 360 - Tourism Workflow OS",
+  "short_name": "TourOps 360",
+  "description": "Comprehensive workflow management system for tour operators: live client itineraries, staff tasks, multi-currency invoicing, expense tracking, client CRM, supplier bookings, and lone provider conflict detection.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "categories": ["business", "travel", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

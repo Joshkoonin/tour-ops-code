@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgMask" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="goldMask" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+  </defs>
+
+  <!-- Full bleed background for circular/squircle mask cropping -->
+  <rect width="512" height="512" fill="url(#bgMask)" />
+
+  <!-- Inner artwork within 80% safe-zone -->
+  <g transform="translate(51.2, 51.2) scale(0.8)">
+    <circle cx="256" cy="256" r="160" fill="none" stroke="#334155" stroke-width="6" stroke-dasharray="8 8" />
+    <circle cx="256" cy="256" r="130" fill="#0f172a" stroke="url(#goldMask)" stroke-width="8" />
+    <polygon points="256,150 274,238 362,256 274,274 256,362 238,274 150,256 238,238" fill="url(#goldMask)" />
+    <circle cx="256" cy="256" r="22" fill="#0f172a" stroke="#ffffff" stroke-width="4" />
+    <circle cx="256" cy="256" r="10" fill="url(#goldMask)" />
+  </g>
+</svg>
